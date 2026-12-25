@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boda de Santiago y Verónica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Montserrat:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-fondo: #faf7f2;
+            --color-dorado: #b89446;
+            --color-dorado-claro: #e3cc92;
+            --color-azul-profundo: #1d3557;
+            --color-azul-oscuro: #11223a;
+            --color-azul-suave: #7fa6c9;
+            --color-texto: #2e3440;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #eef3f8 0%, #dfd7c8 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: var(--color-texto);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Lluvia de pétalos */
+        .petal-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 80;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            width: 12px;
+            height: 16px;
+            border-radius: 70% 30% 70% 30%;
+            opacity: 0.9;
+            animation: fallPetal linear forwards;
+        }
+
+        @keyframes fallPetal {
+            0% {
+                transform: translateY(-20px) rotate(0deg) translateX(0);
+                opacity: 0.95;
+            }
+            100% {
+                transform: translateY(105vh) rotate(520deg) translateX(45px);
+                opacity: 0;
+            }
+        }
+
+        /* Escena del sobre azul marino con sello dorado */
+        .envelope-stage {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(29, 53, 87, 0.86) 0%, rgba(12, 22, 38, 0.95) 100%);
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 120;
+            padding: 20px;
+            perspective: 1200px;
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+
+        .envelope-stage.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: min(390px, 90vw);
+            height: 255px;
+            cursor: pointer;
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+        }
+
+        .envelope-wrapper:hover:not(.opening) {
+            transform: translateY(-6px);
+        }
+
+        .envelope-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, #162b49 0%, var(--color-azul-oscuro) 100%);
+            border: 2px solid var(--color-dorado);
+            border-radius: 10px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Tarjeta que asoma y sale del sobre */
+        .envelope-card-peek {
+            position: absolute;
+            left: 7%;
+            right: 7%;
+            bottom: 12px;
+            height: 82%;
+            background: linear-gradient(180deg, #ffffff 0%, var(--color-fondo) 100%);
+            border: 1.5px solid var(--color-dorado-claro);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            text-align: center;
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+        }
+
+        .envelope-card-peek .peek-names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.3rem;
+            color: var(--color-azul-profundo);
+            line-height: 1.1;
+        }
+
+        .envelope-card-peek .peek-date {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            color: var(--color-dorado);
+            margin-top: 6px;
+        }
+
+        /* Bolsillo frontal inferior y laterales */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .envelope-pocket::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1f3d66 0%, #142844 100%);
+            clip-path: polygon(0 0, 56% 56%, 0 100%);
+            border-right: 1px solid rgba(227, 204, 146, 0.35);
+        }
+
+        .envelope-pocket::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #1f3d66 0%, #12243d 100%);
+            clip-path: polygon(100% 0, 44% 56%, 100% 100%);
+            border-left: 1px solid rgba(227, 204, 146, 0.35);
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #0f1f36 0%, #1c375c 100%);
+            clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+            border-top: 1px solid rgba(227, 204, 146, 0.45);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Solapa superior azul marino */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(180deg, #254775 0%, #162b49 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 6;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Sello dorado */
+        .gold-seal {
+            position: absolute;
+            left: 50%;
+            top: 56%;
+            transform: translate(-50%, -50%);
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #f2dca2 0%, var(--color-dorado) 55%, #8a6926 100%);
+            border: 2px solid #fff5d6;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.35);
+            color: var(--color-azul-oscuro);
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 8;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+        }
+
+        .envelope-wrapper.opening .envelope-flap {
+            transform: rotateX(178deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.opening .gold-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1.35);
+        }
+
+        .envelope-wrapper.opening .envelope-card-peek {
+            transform: translateY(-135px) scale(1.04);
+            z-index: 7;
+        }
+
+        .envelope-wrapper.opening {
+            transform: translateY(55px) scale(1.05);
+            opacity: 0;
+        }
+
+        .envelope-hint {
+            margin-top: 24px;
+            color: #fffdf8;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Tarjeta principal de invitación */
+        .invitation-card {
+            background: radial-gradient(circle at center, #ffffff 0%, var(--color-fondo) 100%);
+            width: 100%;
+            max-width: 780px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 18px 45px rgba(29, 53, 87, 0.18);
+            position: relative;
+            overflow: hidden;
+            transform: translateY(55px) scale(0.95);
+            opacity: 0;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+        }
+
+        .invitation-card.revealed {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .border-outer {
+            border: 2px solid var(--color-dorado);
+            padding: 8px;
+            position: relative;
+        }
+
+        .border-inner {
+            border: 1px solid var(--color-azul-suave);
+            padding: 58px 34px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            min-height: 760px;
+        }
+
+        /* Ramos florales blancos y azules en esquinas contrarias */
+        .floral-cluster {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .top-right-floral {
+            top: -18px;
+            right: -18px;
+            width: 245px;
+            height: 245px;
+        }
+
+        .bottom-left-floral {
+            bottom: -18px;
+            left: -18px;
+            width: 245px;
+            height: 245px;
+            transform: rotate(180deg);
+        }
+
+        .subtle-accent {
+            position: absolute;
+            width: 115px;
+            height: 115px;
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .top-left-subtle {
+            top: -10px;
+            left: -10px;
+            transform: scaleX(-1);
+        }
+
+        .bottom-right-subtle {
+            bottom: -10px;
+            right: -10px;
+            transform: rotate(180deg) scaleX(-1);
+        }
+
+        .intro-text {
+            font-family: 'Cinzel', serif;
+            font-size: 0.92rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--color-azul-profundo);
+            margin-bottom: 14px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            line-height: 1.65;
+            max-width: 500px;
+            margin: 0 auto 24px auto;
+            color: #424a54;
+        }
+
+        .couple-names {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4.6rem;
+            color: var(--color-azul-profundo);
+            line-height: 1.08;
+            margin: 12px 0 24px 0;
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .couple-names:hover {
+            transform: scale(1.02);
+        }
+
+        .couple-names span {
+            display: block;
+            font-size: 2.7rem;
+            color: var(--color-dorado);
+            margin: 4px 0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 24px auto;
+            width: 80%;
+            max-width: 320px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid var(--color-dorado);
+        }
+
+        .divider span {
+            padding: 0 12px;
+            color: var(--color-azul-profundo);
+            font-size: 1.15rem;
+        }
+
+        .details-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            margin: 28px 0;
+            flex-wrap: wrap;
+        }
+
+        .detail-box {
+            flex: 1;
+            min-width: 185px;
+            padding: 16px;
+            border-radius: 8px;
+            background: rgba(127, 166, 201, 0.08);
+            border: 1px solid rgba(29, 53, 87, 0.14);
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .detail-box:hover {
+            transform: translateY(-3px);
+            background: rgba(127, 166, 201, 0.16);
+        }
+
+        .detail-box h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.88rem;
+            letter-spacing: 2px;
+            color: var(--color-azul-profundo);
+            margin-bottom: 8px;
+        }
+
+        .detail-box p {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .detail-tip {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--color-dorado);
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .religious-quote {
+            font-style: italic;
+            font-size: 1.05rem;
+            line-height: 1.72;
+            color: #364152;
+            max-width: 540px;
+            margin: 28px auto;
+            padding: 16px 20px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.75);
+            border-left: 3px solid var(--color-azul-profundo);
+            cursor: pointer;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .religious-quote:hover {
+            box-shadow: 0 6px 18px rgba(29, 53, 87, 0.1);
+        }
+
+        .religious-quote cite {
+            display: block;
+            margin-top: 10px;
+            font-style: normal;
+            font-family: 'Cinzel', serif;
+            font-size: 0.84rem;
+            letter-spacing: 1.5px;
+            color: var(--color-dorado);
+            font-weight: 700;
+        }
+
+        .countdown-section {
+            margin: 32px 0;
+            padding: 24px 16px;
+            background: rgba(29, 53, 87, 0.04);
+            border-top: 1px solid var(--color-dorado-claro);
+            border-bottom: 1px solid var(--color-dorado-claro);
+            border-radius: 6px;
+        }
+
+        .countdown-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.88rem;
+            letter-spacing: 2px;
+            color: var(--color-azul-profundo);
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        .countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background-color: #ffffff;
+            border: 1px solid var(--color-azul-suave);
+            border-radius: 8px;
+            min-width: 74px;
+            padding: 12px 10px;
+            box-shadow: 0 4px 12px rgba(29, 53, 87, 0.06);
+        }
+
+        .time-box span {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-azul-profundo);
+            line-height: 1;
+        }
+
+        .time-box label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            color: #5b6675;
+        }
+
+        .countdown-finished {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.3rem;
+            color: var(--color-azul-profundo);
+        }
+
+        .rsvp-section {
+            margin-top: 32px;
+        }
+
+        .rsvp-text {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .rsvp-phone {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: var(--color-azul-profundo);
+            margin-bottom: 22px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .buttons-row {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--color-azul-profundo), #2b4c7e);
+            color: #ffffff;
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            padding: 16px 40px;
+            border-radius: 50px;
+            border: 2px solid var(--color-dorado);
+            box-shadow: 0 8px 20px rgba(29, 53, 87, 0.25);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            z-index: 5;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(29, 53, 87, 0.35);
+        }
+
+        .btn-whatsapp svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        /* Botón evasivo restringido estrictamente al margen interior de .border-inner */
+        .btn-decline {
+            background-color: #ffffff;
+            color: #5b6675;
+            border: 1.5px solid #9db4c8;
+            font-family: 'Cinzel', serif;
+            font-size: 0.88rem;
+            letter-spacing: 1.5px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            position: relative;
+            transition: left 0.22s ease, top 0.22s ease;
+            z-index: 20;
+            user-select: none;
+        }
+
+        .toast-notice {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--color-azul-profundo);
+            color: #fffdf8;
+            border: 1px solid var(--color-dorado);
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 200;
+        }
+
+        .toast-notice.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .invitation-card { padding: 10px; }
+            .border-inner { padding: 48px 14px; min-height: 700px; }
+            .couple-names { font-size: 3.45rem; }
+            .couple-names span { font-size: 2.15rem; }
+            .floral-cluster { width: 155px; height: 155px; }
+            .subtle-accent { width: 75px; height: 75px; }
+            .time-box { min-width: 62px; padding: 10px 6px; }
+            .time-box span { font-size: 1.4rem; }
+            .btn-whatsapp { width: 100%; padding: 15px 18px; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="petal-layer" id="petal-layer"></div>
+
+    <!-- Sobre azul marino animado con sello dorado -->
+    <div class="envelope-stage" id="envelope-stage">
+        <div class="envelope-wrapper" id="envelope-wrapper" role="button" tabindex="0" aria-label="Abrir sobre de invitación">
+            <div class="envelope-back"></div>
+            <div class="envelope-card-peek">
+                <div class="peek-names">Santiago &amp; Verónica</div>
+                <div class="peek-date">26 · 12 · 2026</div>
+            </div>
+            <div class="envelope-pocket"></div>
+            <div class="envelope-bottom"></div>
+            <div class="envelope-flap"></div>
+            <div class="gold-seal">S &amp; V</div>
+        </div>
+        <p class="envelope-hint">Toca el sobre azul marino para abrirlo</p>
+    </div>
+
+    <!-- Invitación -->
+    <div class="invitation-card" id="invitation-card">
+        <!-- Ramo floral blanco y azul: esquina superior derecha -->
+        <svg class="floral-cluster top-right-floral" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.95">
+                <path d="M245,15 Q170,25 130,95 Q185,95 245,15 Z" fill="#1d3557"/>
+                <path d="M240,12 Q145,25 105,60 Q165,78 240,12 Z" fill="#457b9d"/>
+                <path d="M245,25 Q195,120 155,165 Q190,115 245,25 Z" fill="#b89446" opacity="0.75"/>
+                <path d="M225,8 Q125,85 75,115 Q145,88 225,8 Z" fill="#89b0cf"/>
+                <circle cx="195" cy="58" r="34" fill="#ffffff" stroke="#d8e3ec" stroke-width="2"/>
+                <circle cx="195" cy="58" r="22" fill="#f4f7fa"/>
+                <circle cx="195" cy="58" r="11" fill="#e6edf4"/>
+                <circle cx="222" cy="108" r="27" fill="#fdfbf7" stroke="#d8c38a" stroke-width="1.5"/>
+                <circle cx="222" cy="108" r="15" fill="#eef3f8"/>
+                <circle cx="145" cy="48" r="22" fill="#a9c8e2"/>
+                <circle cx="145" cy="48" r="12" fill="#ffffff"/>
+                <circle cx="165" cy="118" r="20" fill="#ffffff" stroke="#89b0cf" stroke-width="1.5"/>
+                <circle cx="165" cy="118" r="9" fill="#5b88ad"/>
+                <circle cx="110" cy="95" r="13" fill="#dbe9f4"/>
+                <circle cx="205" cy="162" r="14" fill="#ffffff" stroke="#b89446" stroke-width="1.2"/>
+                <circle cx="95" cy="42" r="4.5" fill="#b89446"/>
+                <circle cx="132" cy="148" r="4" fill="#b89446"/>
+                <circle cx="232" cy="182" r="4.5" fill="#b89446"/>
+            </g>
+        </svg>
+
+        <!-- Ramo floral blanco y azul: esquina inferior izquierda -->
+        <svg class="floral-cluster bottom-left-floral" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.95">
+                <path d="M245,15 Q170,25 130,95 Q185,95 245,15 Z" fill="#1d3557"/>
+                <path d="M240,12 Q145,25 105,60 Q165,78 240,12 Z" fill="#457b9d"/>
+                <path d="M245,25 Q195,120 155,165 Q190,115 245,25 Z" fill="#b89446" opacity="0.75"/>
+                <path d="M225,8 Q125,85 75,115 Q145,88 225,8 Z" fill="#89b0cf"/>
+                <circle cx="195" cy="58" r="34" fill="#ffffff" stroke="#d8e3ec" stroke-width="2"/>
+                <circle cx="195" cy="58" r="22" fill="#f4f7fa"/>
+                <circle cx="195" cy="58" r="11" fill="#e6edf4"/>
+                <circle cx="222" cy="108" r="27" fill="#fdfbf7" stroke="#d8c38a" stroke-width="1.5"/>
+                <circle cx="222" cy="108" r="15" fill="#eef3f8"/>
+                <circle cx="145" cy="48" r="22" fill="#a9c8e2"/>
+                <circle cx="145" cy="48" r="12" fill="#ffffff"/>
+                <circle cx="165" cy="118" r="20" fill="#ffffff" stroke="#89b0cf" stroke-width="1.5"/>
+                <circle cx="165" cy="118" r="9" fill="#5b88ad"/>
+                <circle cx="110" cy="95" r="13" fill="#dbe9f4"/>
+                <circle cx="205" cy="162" r="14" fill="#ffffff" stroke="#b89446" stroke-width="1.2"/>
+                <circle cx="95" cy="42" r="4.5" fill="#b89446"/>
+                <circle cx="132" cy="148" r="4" fill="#b89446"/>
+                <circle cx="232" cy="182" r="4.5" fill="#b89446"/>
+            </g>
+        </svg>
+
+        <svg class="subtle-accent top-left-subtle" viewBox="0 0 150 150">
+            <path d="M135,10 Q75,20 45,75" stroke="#b89446" stroke-width="2" fill="none"/>
+            <circle cx="105" cy="35" r="16" fill="#ffffff" stroke="#89b0cf" stroke-width="1.5"/>
+            <circle cx="70" cy="58" r="11" fill="#a9c8e2"/>
+        </svg>
+        <svg class="subtle-accent bottom-right-subtle" viewBox="0 0 150 150">
+            <path d="M135,10 Q75,20 45,75" stroke="#b89446" stroke-width="2" fill="none"/>
+            <circle cx="105" cy="35" r="16" fill="#ffffff" stroke="#89b0cf" stroke-width="1.5"/>
+            <circle cx="70" cy="58" r="11" fill="#a9c8e2"/>
+        </svg>
+
+        <div class="border-outer">
+            <div class="border-inner" id="card-inner">
+                <p class="intro-text">Con la bendición de Dios</p>
+
+                <p class="subtitle">
+                    Tenemos el honor de invitarle a la celebración de nuestro matrimonio, uniendo nuestras vidas ante Él.
+                </p>
+
+                <div class="couple-names" id="couple-names" title="Toca para lanzar pétalos">
+                    Santiago
+                    <span>y</span>
+                    Verónica
+                </div>
+
+                <div class="divider"><span>&#10022;</span></div>
+
+                <div class="details-grid">
+                    <div class="detail-box" id="date-box">
+                        <h3>Fecha</h3>
+                        <p>26 / 12 / 26</p>
+                        <span class="detail-tip">Toca para copiar</span>
+                    </div>
+                    <div class="detail-box" id="time-box-info">
+                        <h3>Hora</h3>
+                        <p>7:30 PM</p>
+                        <span class="detail-tip">Ceremonia y celebración</span>
+                    </div>
+                </div>
+
+                <div class="divider"><span>&#10013;</span></div>
+
+                <blockquote class="religious-quote" id="religious-quote" title="Toca para cambiar de versículo">
+                    “Sobre todas las cosas, vístanse de amor, que es el lazo de la perfecta unión; y que la paz de Cristo reine en sus corazones.”
+                    <cite>Colosenses 3:14-15 · Toca para cambiar</cite>
+                </blockquote>
+
+                <div class="countdown-section">
+                    <h4 class="countdown-title">Cuenta regresiva (hasta 26/12/26 · 8:00 PM)</h4>
+                    <div id="countdown" class="countdown-timer">
+                        <div class="time-box">
+                            <span id="days">00</span>
+                            <label>Días</label>
+                        </div>
+                        <div class="time-box">
+                            <span id="hours">00</span>
+                            <label>Horas</label>
+                        </div>
+                        <div class="time-box">
+                            <span id="minutes">00</span>
+                            <label>Min</label>
+                        </div>
+                        <div class="time-box">
+                            <span id="seconds">00</span>
+                            <label>Seg</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rsvp-section">
+                    <p class="rsvp-text">Favor de confirmar su asistencia al:</p>
+                    <p class="rsvp-phone" id="phone-copy">676 114 0797</p>
+
+                    <div class="buttons-row">
+                        <a id="whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8 12.27C8.14 12.44 9.76 14.94 12.25 16C12.84 16.27 13.3 16.42 13.66 16.53C14.25 16.72 14.79 16.69 15.22 16.63C15.7 16.56 16.68 16.03 16.89 15.45C17.1 14.87 17.1 14.38 17.04 14.27C16.97 14.17 16.81 14.11 16.56 14C16.31 13.86 15.09 13.26 14.87 13.18C14.64 13.1 14.5 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 13 14.34C12.74 14.21 11.94 13.95 11 13.11C10.26 12.45 9.77 11.64 9.62 11.39C9.5 11.15 9.61 11 9.73 10.89C9.84 10.78 10 10.6 10.1 10.45C10.23 10.31 10.27 10.2 10.35 10.04C10.43 9.87 10.39 9.73 10.33 9.61C10.27 9.5 9.77 8.26 9.56 7.77C9.36 7.29 9.16 7.35 9 7.34C8.86 7.34 8.7 7.33 8.53 7.33Z"/>
+                            </svg>
+                            SI ASISTO
+                        </a>
+
+                        <button id="decline-btn" class="btn-decline" type="button">
+                            NO PODRÉ ASISTIR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-notice" id="toast-notice"></div>
+
+    <script>
+        // Animación de apertura desde el sobre azul marino con sello dorado
+        const envelopeStage = document.getElementById('envelope-stage');
+        const envelopeWrapper = document.getElementById('envelope-wrapper');
+        const invitationCard = document.getElementById('invitation-card');
+        let isOpeningEnvelope = false;
+
+        function openEnvelope() {
+            if (isOpeningEnvelope) return;
+            isOpeningEnvelope = true;
+            envelopeWrapper.classList.add('opening');
+
+            setTimeout(() => {
+                envelopeStage.classList.add('done');
+                invitationCard.classList.add('revealed');
+                spawnPetals(26);
+            }, 680);
+        }
+
+        envelopeWrapper.addEventListener('click', openEnvelope);
+        envelopeWrapper.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        // Toast de notificación
+        const toast = document.getElementById('toast-notice');
+        let toastTimeout;
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // Pétalos interactivos
+        const petalLayer = document.getElementById('petal-layer');
+        const petalColors = ['#ffffff', '#eef4fa', '#a9c8e2', '#457b9d', '#e3cc92'];
+
+        function spawnPetals(count = 10, originX = null) {
+            for (let i = 0; i < count; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const startX = originX !== null
+                    ? Math.max(0, Math.min(window.innerWidth - 20, originX + (Math.random() - 0.5) * 180))
+                    : Math.random() * window.innerWidth;
+                petal.style.left = `${startX}px`;
+                petal.style.top = '-20px';
+                petal.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+                petal.style.animationDuration = `${3.2 + Math.random() * 2.8}s`;
+                petalLayer.appendChild(petal);
+                petal.addEventListener('animationend', () => petal.remove());
+            }
+        }
+
+        document.getElementById('couple-names').addEventListener('click', (e) => {
+            e.stopPropagation();
+            spawnPetals(18, e.clientX);
+        });
+
+        // Alternar frases religiosas
+        const quotes = [
+            {
+                text: '“Sobre todas las cosas, vístanse de amor, que es el lazo de la perfecta unión; y que la paz de Cristo reine en sus corazones.”',
+                cite: 'Colosenses 3:14-15 · Toca para cambiar'
+            },
+            {
+                text: '“Lo que Dios ha unido, que no lo separe el hombre.”',
+                cite: 'Mateo 19:6 · Toca para cambiar'
+            },
+            {
+                text: '“El amor es paciente, es bondadoso; todo lo cree, todo lo espera, todo lo soporta.”',
+                cite: '1 Corintios 13:4, 7 · Toca para cambiar'
+            }
+        ];
+        let quoteIdx = 0;
+        const quoteEl = document.getElementById('religious-quote');
+        quoteEl.addEventListener('click', () => {
+            quoteIdx = (quoteIdx + 1) % quotes.length;
+            quoteEl.innerHTML = `${quotes[quoteIdx].text}<cite>${quotes[quoteIdx].cite}</cite>`;
+        });
+
+        // Copiar fecha y teléfono
+        function copyValue(val, label) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(val).catch(() => {});
+            }
+            showToast(`${label} copiado: ${val}`);
+        }
+        document.getElementById('date-box').addEventListener('click', () => copyValue('26/12/2026 7:30 PM', 'Fecha y hora'));
+        document.getElementById('phone-copy').addEventListener('click', () => copyValue('6761140797', 'Teléfono'));
+
+        // Cronómetro hasta 26/12/2026 8:00 PM
+        const targetDate = new Date(2026, 11, 26, 20, 0, 0).getTime();
+        function updateCountdown() {
+            const distance = targetDate - Date.now();
+            if (distance <= 0) {
+                document.getElementById('countdown').innerHTML = '<p class="countdown-finished">¡Hoy es el gran día!</p>';
+                clearInterval(timerInterval);
+                return;
+            }
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        const timerInterval = setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Botón WhatsApp SI ASISTO
+        const phoneNumber = '526761140797';
+        const message = '¡Hola! Confirmo que SÍ ASISTO a la boda de Santiago y Verónica el 26/12/26. ¡Muchas felicidades!';
+        document.getElementById('whatsapp-btn').href = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+
+        // Botón NO PODRÉ ASISTIR: se mueve exclusivamente dentro del margen interior de .border-inner
+        const declineBtn = document.getElementById('decline-btn');
+        const cardInner = document.getElementById('card-inner');
+
+        function moveDeclineInsideCard(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const padding = 18;
+            const maxX = Math.max(padding, cardInner.clientWidth - declineBtn.offsetWidth - padding);
+            const maxY = Math.max(padding, cardInner.clientHeight - declineBtn.offsetHeight - padding);
+
+            const currentLeft = parseFloat(declineBtn.style.left);
+            const currentTop = parseFloat(declineBtn.style.top);
+
+            let nextX = padding + Math.random() * (maxX - padding);
+            let nextY = padding + Math.random() * (maxY - padding);
+
+            if (!Number.isNaN(currentLeft) && Math.abs(nextX - currentLeft) < 40) {
+                nextX = currentLeft > (maxX / 2) ? padding : maxX;
+            }
+            if (!Number.isNaN(currentTop) && Math.abs(nextY - currentTop) < 40) {
+                nextY = currentTop > (maxY / 2) ? padding : maxY;
+            }
+
+            declineBtn.style.position = 'absolute';
+            declineBtn.style.left = `${nextX}px`;
+            declineBtn.style.top = `${nextY}px`;
+            declineBtn.style.margin = '0';
+        }
+
+        declineBtn.addEventListener('pointerdown', moveDeclineInsideCard);
+        declineBtn.addEventListener('mouseenter', moveDeclineInsideCard);
+        declineBtn.addEventListener('click', moveDeclineInsideCard);
+    </script>
+</body>
+</html>
